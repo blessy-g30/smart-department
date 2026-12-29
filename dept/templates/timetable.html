@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card"><h2>Timetable: Year {{ year }}</h2>
+{% if role != 'student' %}<p>{% for y in years %}<a class="btn {% if y != year %}g{% endif %}" href="?year={{ y }}">Year {{ y }}</a> {% endfor %}</p>{% endif %}
+<div class="sc"><table class="tt">
+<tr><th></th>{% for p in periods %}<th>P{{ p }}</th>{% endfor %}</tr>
+{% for row in grid %}<tr><th>{{ row.day }}</th>
+{% for c in row.cells %}<td class="{% if c.cancelled %}cx{% elif c.staff == user %}mine{% endif %}">
+{% if c %}<b>{{ c.subject.name }}</b><br><small class="mut">{{ c.staff.first_name|default:c.staff.username }}, {{ c.room|default:"no room" }}</small>
+{% if c.cancelled %}<br><b class="cl">Cancelled</b>{% endif %}
+{% if c.can %}<form method="post">{% csrf_token %}<button class="sm" name="cancel" value="{{ c.id }}">{% if c.cancelled %}Restore{% else %}Cancel class{% endif %}</button></form>{% endif %}
+{% if role == 'admin' %}<form method="post">{% csrf_token %}<button class="sm g" name="delete" value="{{ c.id }}">Remove</button></form>{% endif %}
+{% else %}-{% endif %}</td>{% endfor %}</tr>{% endfor %}
+</table></div>
+{% if role == 'staff' %}<p class="mut">Highlighted boxes are your periods. You can cancel your own classes.</p>{% endif %}</div>
+
+{% if role == 'admin' %}
+<div class="card"><h2>Allocate staff</h2>
+<form method="post">{% csrf_token %}
+<input type="hidden" name="year" value="{{ year }}">
+<select name="day">{% for n, d in days %}<option value="{{ n }}">{{ d }}</option>{% endfor %}</select>
+<select name="period">{% for p in periods %}<option value="{{ p }}">Period {{ p }}</option>{% endfor %}</select>
+<select name="subject">{% for s in subjects %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>
+<select name="staff">{% for s in staff_list %}<option value="{{ s.id }}">{{ s.first_name|default:s.username }}</option>{% endfor %}</select>
+<input name="room" placeholder="Room (B8)" style="width:120px">
+<button>Allocate</button></form></div>
+{% endif %}
+{% endblock %}

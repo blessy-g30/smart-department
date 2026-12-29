@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="hd"><div>
+<div class="mut">Hello, {% if role == 'admin' %}HOD{% elif student %}{{ student.name }}{% else %}{{ user.first_name|default:user.username }}{% endif %}</div>
+<h1>Your department today</h1></div>
+<div class="av">{{ user.username|slice:":1"|upper }}</div></div>
+
+{% if role == 'admin' or role == 'staff' %}
+<div class="stats">
+<div><b>{{ count }}</b><span>Students</span></div>
+<div><b class="w">{{ low|length }}</b><span>Below 75%</span></div>
+<div><b>{{ notices|length }}</b><span>Notices</span></div>
+</div>
+{% for r in low %}<div class="alert"><b>{{ r.s.name }}</b> ({{ r.s.reg_no }}) has {{ r.p }}% attendance.</div>{% endfor %}
+<p><a class="btn" href="{% url 'attendance' %}">Mark attendance</a></p>
+<h2>Attendance by student</h2>
+<div class="slist">
+{% for r in rows %}<div class="srow"><div class="top"><span>{{ r.s.name }} <small>Year {{ r.s.year }}</small></span><b class="{% if r.p < 75 %}lo{% endif %}">{{ r.p }}%</b></div>
+<div class="bar {% if r.p < 75 %}low{% endif %}"><i style="width:{{ r.p }}%"></i></div></div>
+{% empty %}<p class="mut">No students yet.</p>{% endfor %}
+</div>
+
+{% if role == 'admin' %}
+<div class="card"><h2>Student details</h2>
+<div class="sc"><table style="min-width:1700px">
+<tr><th>Reg no</th><th>Name</th><th>Year</th><th>Phone</th><th>Email</th><th>DOB</th><th>Blood group</th><th>District</th><th>Address</th><th>Parent name</th><th>Parent phone</th><th>Aadhaar no</th><th>EMIS no</th><th>UMIS no</th></tr>
+{% for r in rows %}<tr>
+<td>{{ r.s.reg_no }}</td><td>{{ r.s.name }}</td><td>{{ r.s.year }}</td>
+<td>{{ r.s.phone|default:"-" }}</td><td>{{ r.s.email|default:"-" }}</td>
+<td>{{ r.s.dob|date:"d M Y"|default:"-" }}</td><td>{{ r.s.blood_group|default:"-" }}</td>
+<td>{{ r.s.district|default:"-" }}</td><td>{{ r.s.address|default:"-" }}</td>
+<td>{{ r.s.parent_name|default:"-" }}</td><td>{{ r.s.parent_phone|default:"-" }}</td>
+<td>{{ r.s.aadhaar_no|default:"-" }}</td><td>{{ r.s.emis_no|default:"-" }}</td><td>{{ r.s.umis_no|default:"-" }}</td>
+</tr>
+{% empty %}<tr><td colspan="14">No students yet.</td></tr>{% endfor %}
+</table></div></div>
+{% endif %}
+
+{% elif role == 'student' %}
+{% if student %}
+<div class="stats">
+<div><b class="{% if p < 75 %}w{% endif %}">{{ p }}%</b><span>Attendance</span></div>
+<div><b>{{ marks|length }}</b><span>Subjects graded</span></div>
+</div>
+{% if p < 75 %}<div class="alert">Your attendance is {{ p }}%. You need 75% to write the exam.</div>{% endif %}
+<div class="card"><h2>Marks</h2>
+<table><tr><th>Subject</th><th>Marks</th></tr>
+{% for m in marks %}<tr><td>{{ m.subject.name }}</td><td>{{ m.marks }}</td></tr>{% empty %}<tr><td colspan="2">No marks yet.</td></tr>{% endfor %}
+</table></div>
+{% else %}<div class="alert">No student record is linked to your account.</div>{% endif %}
+{% else %}
+<div class="alert">Your account has no role. Ask the HOD to add a Profile in the admin page.</div>
+{% endif %}
+
+<div class="card"><h2>Notices</h2>
+{% for n in notices %}<p><b>{{ n.title }}</b> <small class="mut">{{ n.created|date:"d M" }}</small><br>{{ n.message }}</p>{% empty %}<p class="mut">No notices yet.</p>{% endfor %}</div>
+{% endblock %}

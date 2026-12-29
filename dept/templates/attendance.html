@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card"><h2>Mark today's attendance</h2>
+<form method="post">{% csrf_token %}
+<p><select name="subject">{% for s in subjects %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></p>
+{% for s in students %}<label class="chk"><input type="checkbox" name="present" value="{{ s.id }}" checked> {{ s.name }} <small class="mut">{{ s.reg_no }}</small></label>{% endfor %}
+<p><button>Save attendance</button> <a class="btn g" href="{% url 'dashboard' %}">Back</a></p></form></div>
+{% endblock %}

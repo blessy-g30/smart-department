@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Notices</h1>
+{% if role == 'admin' %}
+<div class="card"><h2>Post a notice</h2>
+<form method="post">{% csrf_token %}
+<p><input name="title" placeholder="Title" required style="width:100%"></p>
+<p><textarea name="message" placeholder="Message" rows="3" required style="width:100%"></textarea></p>
+<button>Post notice</button></form></div>
+{% endif %}
+<div class="card"><h2>All notices</h2>
+{% for n in notices %}
+<div style="padding:10px 0;border-bottom:1px solid var(--line)">
+<b>{{ n.title }}</b> <small class="mut">{{ n.created|date:"d M Y, H:i" }}</small><br>{{ n.message }}
+{% if role == 'admin' %}<form method="post" style="margin:6px 0 0">{% csrf_token %}<button class="sm g" name="delete" value="{{ n.id }}">Remove</button></form>{% endif %}
+</div>
+{% empty %}<p class="mut">No notices yet.</p>{% endfor %}</div>
+{% endblock %}

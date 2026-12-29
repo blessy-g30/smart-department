@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Department Management</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#200a2c">
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }</script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#200a2c;--card:#3d0f33;--line:#5e1a50;--ink:#f7f1f6;--mut:#d9b9d0;--acc:#c9e24d;--warn:#ff7a59}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 'Sora',system-ui,sans-serif}
+a{color:var(--acc)}
+h1{font-size:26px;font-weight:800;line-height:1.2;margin:2px 0 0}
+h2{font-size:16px;font-weight:600;margin:0 0 12px}
+.mut{color:var(--mut)}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.app.solo{grid-template-columns:1fr}
+aside{background:var(--card);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.logo{font-weight:800;font-size:18px;line-height:1.2;margin-bottom:18px}
+.logo small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.logo.big{font-size:28px;margin-bottom:22px}
+a.nv{color:#e6cfe0;text-decoration:none;padding:10px 14px;border-radius:14px}
+a.nv:hover{background:#ffffff12}
+a.nv.on{background:var(--acc);color:var(--bg);font-weight:600}
+a.out{display:none}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding-top:14px;border-top:1px solid var(--line)}
+.me small{display:block;color:var(--mut);text-transform:capitalize}
+.me a{font-size:12px}
+.av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--acc);color:var(--bg);display:grid;place-items:center;font-weight:800}
+main{padding:24px;max-width:980px;width:100%}
+.solo main{margin:0 auto;max-width:420px;padding-top:56px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
+.stats{display:flex;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 0;margin:18px 0}
+.stats>div{flex:1;text-align:center;border-right:1px solid var(--line)}
+.stats>div:last-child{border:0}
+.stats b{display:block;font-size:30px;font-weight:800;color:var(--acc);line-height:1.1}
+.stats b.w{color:var(--warn)}
+.stats span{color:var(--mut);font-size:12px}
+.slist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.srow{background:var(--card);border-radius:16px;padding:12px 14px}
+.srow .top{display:flex;justify-content:space-between}
+.srow small{color:var(--mut)}
+.srow b.lo{color:var(--warn)}
+.bar{height:6px;background:var(--line);border-radius:4px;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.bar.low i{background:var(--warn)}
+button,.btn{background:var(--acc);color:var(--bg);border:0;padding:9px 16px;border-radius:14px;cursor:pointer;text-decoration:none;font:inherit;font-weight:600;display:inline-block}
+button.g,.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.sm{padding:4px 10px;font-size:12px;border-radius:10px}
+input,select,textarea{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;max-width:100%}
+input[type=checkbox]{accent-color:var(--acc);width:18px;height:18px;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+.tt td{min-width:112px;vertical-align:top}
+.tt td.mine{background:#2e3a10}
+.tt td.cx{background:#45151f}
+.tt form{margin:6px 0 0}
+.cl{color:var(--warn)}
+.chk{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;margin:6px 0}
+.alert{background:#45151f;border:1px solid #a63e2a;color:var(--warn);padding:10px 14px;border-radius:14px;margin:8px 0}
+.ok{background:#2a3410;border:1px solid #5f7a1a;color:var(--acc);padding:10px 14px;border-radius:14px;margin:8px 0}
+@media(max-width:760px){
+.app{grid-template-columns:1fr;padding-bottom:96px}
+aside{position:fixed;top:auto;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:auto;flex-direction:row;gap:4px;padding:6px;border:1px solid var(--line);border-radius:24px;z-index:10}
+.logo,.me{display:none}
+a.nv,a.out{flex:1;text-align:center;padding:10px 2px;font-size:12px;border-radius:18px}
+a.out{display:block}
+main{padding:20px 16px}
+.stats b{font-size:26px}
+}
+</style></head><body>
+<div class="app {% if not user.is_authenticated %}solo{% endif %}">
+{% if user.is_authenticated %}
+<aside>
+<div class="logo">Smart Department<small>Management System</small></div>
+<a class="nv {% if request.path == '/' %}on{% endif %}" href="{% url 'dashboard' %}">Dashboard</a>
+{% if user.profile.role == 'admin' or user.profile.role == 'staff' %}<a class="nv {% if request.path == '/attendance/' %}on{% endif %}" href="{% url 'attendance' %}">Attendance</a>{% endif %}
+<a class="nv {% if request.path == '/notices/' %}on{% endif %}" href="{% url 'notices' %}">Notices</a>
+<a class="nv out" href="{% url 'logout' %}">Sign out</a>
+<div class="me"><div class="av">{{ user.username|slice:":1"|upper }}</div>
+<div>{{ user.first_name|default:user.username }}<small>{% if user.profile.role == 'admin' %}HOD{% else %}{{ user.profile.role }}{% endif %}</small><a href="{% url 'logout' %}">Sign out</a></div></div>
+</aside>
+{% endif %}
+<main>
+{% if not user.is_authenticated %}<div class="logo big">Smart Department<small>Management System</small></div>{% endif %}
+{% for m in messages %}<div class="{% if m.tags == 'success' %}ok{% else %}alert{% endif %}">{{ m }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main></div></body></html>

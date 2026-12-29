@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card"><h2>Sign in</h2>
+<form method="post">{% csrf_token %}
+<p><input name="username" placeholder="Username" required style="width:100%"></p>
+<p><input name="password" type="password" placeholder="Password" required style="width:100%"></p>
+<button style="width:100%">Sign in</button></form></div>
+{% endblock %}
